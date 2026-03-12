@@ -13,15 +13,13 @@ import tensorflow as tf
 import os
 
 
-# Load the dataset
+
 file_path = 'ckd_dataset.csv'
 data = pd.read_csv(file_path)
 
-# Separate columns by type
 numeric_cols = data.select_dtypes(include=[np.number]).columns
 categorical_cols = data.select_dtypes(exclude=[np.number]).columns
 
-# Fill missing values
 data[numeric_cols] = data[numeric_cols].fillna(data[numeric_cols].median())  # Fill numeric columns with median
 data[categorical_cols] = data[categorical_cols].fillna(data[categorical_cols].mode().iloc[0])  # Fill categorical columns with mode
 
@@ -29,16 +27,13 @@ data[categorical_cols] = data[categorical_cols].fillna(data[categorical_cols].mo
 label_encoder = LabelEncoder()
 data['class'] = label_encoder.fit_transform(data['class'])
 
-# Encode other categorical columns
 categorical_cols = ['pc', 'htn', 'dm', 'cad', 'pe', 'ane']
 for col in categorical_cols:
     data[col] = label_encoder.fit_transform(data[col])
 
-# Separate features (X) and target (y)
 X = data.drop('class', axis=1)
 y = data['class']
 
-# Display first few rows to verify changes
 print(data.head())
 
 # --- Cuckoo Search Algorithm for Hyperparameter Optimization and Feature Selection ---
@@ -49,7 +44,6 @@ def cuckoo_search_dynamic(num_nests, num_iterations, alpha=0.01, lambda_=0.1, fe
     optimal_nest = None
     optimal_cost = float('inf')
 
-    # Store all nests and their metrics for final selection
     all_nests = []
     
     # Initialize nests (models) with random hyperparameters and features
@@ -71,7 +65,6 @@ def cuckoo_search_dynamic(num_nests, num_iterations, alpha=0.01, lambda_=0.1, fe
     
     for iteration in range(num_iterations):
         for nest in nests:
-            # Build and evaluate the model for this nest
             model, latency, memory, energy, accuracy = build_and_evaluate_model(nest, X, y)
             # Fitness function that combines accuracy and hardware cost
             cost = accuracy - (lambda_ * latency + 0.5 * memory + 0.1 * energy)
@@ -82,13 +75,13 @@ def cuckoo_search_dynamic(num_nests, num_iterations, alpha=0.01, lambda_=0.1, fe
                 lambda_ *= 1.1
             if accuracy < 0.8:
                 feedback_factor = 0.8
-            # Store nest and its metrics
+            
             all_nests.append({'nest': nest, 'accuracy': accuracy, 'cost': cost})
             # Update the best cost solution
             if cost < best_cost:
                 best_cost = cost
                 best_solution = nest
-            # Track optimal nest with accuracy above 80%
+            
             if accuracy >= 0.8 and (optimal_nest is None or cost < optimal_cost):
                 optimal_nest = nest
                 optimal_cost = cost
@@ -114,27 +107,23 @@ def cuckoo_search_dynamic(num_nests, num_iterations, alpha=0.01, lambda_=0.1, fe
 # --- Helper functions for Cuckoo Search ---
 
 def build_and_evaluate_model(nest, X, y):
-    # Select the features based on the nest configuration
     X_selected = X.iloc[:, nest['features']]
 
-    neurons = int(nest['neurons'])  # Ensure number of neurons is int
+    neurons = int(nest['neurons']) 
     
     # Build a neural network model based on hyperparameters from the nest
     model = Sequential()
-    model.add(Dense(neurons, input_dim=X_selected.shape[1], activation=nest['activation']))  # Example with selected features
+    model.add(Dense(neurons, input_dim=X_selected.shape[1], activation=nest['activation'])) 
     for _ in range(int(nest['num_layers']) - 1):
         model.add(Dense(neurons, activation=nest['activation']))
-    model.add(Dense(1, activation='sigmoid'))  # For binary classification (modify for other tasks)
+    model.add(Dense(1, activation='sigmoid')) 
     
     model.compile(loss='binary_crossentropy', optimizer=keras.optimizers.Adam(learning_rate=nest['learning_rate']), metrics=['accuracy'])
     
-    # Split data into train and test
     X_train, X_test, y_train, y_test = train_test_split(X_selected, y, test_size=0.2, random_state=42)
     
-    # Train the model
     model.fit(X_train, y_train, batch_size=int(nest['batch_size']), epochs=5, verbose=0)
     
-    # Evaluate the model (this is where latency, memory, and energy consumption are measured)
     latency, memory, energy = evaluate_hardware_metrics(model, X_selected)
     
     # Evaluate accuracy (on a test set)
