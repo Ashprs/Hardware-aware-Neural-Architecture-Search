@@ -59,7 +59,8 @@ Negative for CKD testcase: ![negative test case](image-2.png) ![optimized model 
 
 --------------------------------------------------------------------------
 
-Steps to run the code:
+Steps to run the model:
+
 Run the following commands in your terminal
 1. python -m venv venv
 2. venv/Scripts/activate
@@ -70,7 +71,9 @@ Run the following commands in your terminal
 --------------------------------------------------------------------------
 INSTRUCTIONS TO USE THE MODEL:
 - For every user session on a device, the model currently retrains itself to find the most optimal hyperparameters while considering minimal usage of the hardware resources available and ensuring highest accuracy attainable. Thus the model might take a while to load.
-- For sample data to test the model, refer the dataset provided (ckd_dataset.py)
+- For sample data to test the model, refer the dataset provided (ckd_dataset.py). The model temporarily refers to the certain attribute values in the following manner:
+1. pc (normal - 1 / abnormal - 0)
+2. htn, dm, cad, pe, ane (yes - 1 / no - 0)
 
 --------------------------------------------------------------------------
 
