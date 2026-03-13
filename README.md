@@ -1,7 +1,7 @@
 # Hardware-Aware Neural Architecture Search (NAS) Model (Using Cuckoo Search Algorithm)
 
 ## Model Description
-This project implements a **hardware-aware neural architecture search (NAS)** framework that combines an Artificial Neural Network (ANN) with a metaheuristic optimization technique, the **Cuckoo Search Algorithm**. The model is designed to automatically discover optimal neural network architectures and hyperparameters while being aware of hardware constraints such as latency, memory usage, and energy consumption.
+This project implements a **hardware-aware neural architecture search (NAS)** framework that combines an Artificial Neural Network (ANN) with a metaheuristic optimization technique, the **Cuckoo Search Algorithm**. The model is designed to automatically discover optimal neural network architectures and hyperparameters while being aware of hardware constraints such as latency, memory usage, and energy consumption while maintaining a minimum model accuracy of 80%.
 
 ### Hybrid ANN + Cuckoo Search
 - **Artificial Neural Network (ANN):** The core predictive model, whose architecture (number of layers, neurons, activation functions, etc.) is dynamically determined.
