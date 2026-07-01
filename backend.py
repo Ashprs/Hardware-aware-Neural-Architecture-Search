@@ -44,8 +44,6 @@ def cuckoo_search_dynamic(num_nests, num_iterations, alpha=0.01, lambda_=0.1, fe
     optimal_nest = None
     optimal_cost = float('inf')
 
-    all_nests = []
-    
     # Initialize nests (models) with random hyperparameters and features
     nests = []
     for _ in range(num_nests):
@@ -76,7 +74,6 @@ def cuckoo_search_dynamic(num_nests, num_iterations, alpha=0.01, lambda_=0.1, fe
             if accuracy < 0.8:
                 feedback_factor = 0.8
             
-            all_nests.append({'nest': nest, 'accuracy': accuracy, 'cost': cost})
             # Update the best cost solution
             if cost < best_cost:
                 best_cost = cost
@@ -90,7 +87,6 @@ def cuckoo_search_dynamic(num_nests, num_iterations, alpha=0.01, lambda_=0.1, fe
             new_nest = levy_flight_exploration(nest, best_solution, alpha)
             new_model, new_latency, new_memory, new_energy, new_accuracy = build_and_evaluate_model(new_nest, X, y)
             new_cost = new_accuracy - (lambda_ * new_latency + 0.5 * new_memory + 0.1 * new_energy)
-            all_nests.append({'nest': new_nest, 'accuracy': new_accuracy, 'cost': new_cost})
             if new_cost < best_cost:
                 best_cost = new_cost
                 best_solution = new_nest
